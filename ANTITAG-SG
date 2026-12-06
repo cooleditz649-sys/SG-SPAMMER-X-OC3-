@@ -1,0 +1,113 @@
+ReplicatedStorage = game:GetService("ReplicatedStorage")
+TextChatService = game:GetService("TextChatService")
+Players = game:GetService("Players")
+CoreGui = game:GetService("CoreGui")
+
+LocalPlayer = Players.LocalPlayer
+PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+myRPName = "Sɢ V3 ULtRa sPAMMER"
+myRPBio = "THᴇ ETERNITY | CTx V3 [देवता] | sPAM LOrD🌊"
+chatMsg = "SG SPAMMER | ERIC X JACK ON TOP 😍🔥"
+nameEvent = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eTex1t")
+
+function getRGBColor()
+    hue = (tick() % 3) / 3
+    return Color3.fromHSV(hue, 1, 1)
+end
+
+function ci_replace(str, old_word, new_word)
+    if type(str) ~= "string" then return str end
+    pattern = old_word:gsub(".", function(c)
+        return "[" .. c:lower() .. c:upper() .. "]"
+    end)
+    return str:gsub(pattern, new_word)
+end
+
+function clean_all_names(txt)
+    if type(txt) ~= "string" then return txt end
+    txt = txt:gsub("V%s*I%s*C%s*T%s*O%s*R", "sg")
+    txt = txt:gsub("v%s*i%s*c%s*t%s*o%s*r", "sg")
+    txt = ci_replace(txt, "CTX", "sg")
+    txt = ci_replace(txt, "zane", "ERIC X JACK")
+    txt = ci_replace(txt, "teju", "ERIC X JACK")
+    txt = ci_replace(txt, "Ahmed_noobda7", "MR_CH4RAGxALT")
+    return txt
+end
+
+function watch_and_patch(obj)
+    if obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) then
+        fixed = clean_all_names(obj.Text)
+        if fixed ~= obj.Text then
+            obj.Text = fixed
+        end
+        obj:GetPropertyChangedSignal("Text"):Connect(function()
+            updated = clean_all_names(obj.Text)
+            if updated ~= obj.Text then
+                obj.Text = updated
+            end
+        end)
+    end
+end
+
+function scan_gui_only(container)
+    if not container then return end
+    for _, v in ipairs(container:GetDescendants()) do
+        watch_and_patch(v)
+    end
+    container.DescendantAdded:Connect(function(obj)
+        watch_and_patch(obj)
+    end)
+end
+
+-- Step 1: RP Name aur Bio set karo
+pcall(function()
+    rgb = getRGBColor()
+    nameEvent:FireServer("RolePlayName", myRPName, rgb)
+    task.wait(0.1)
+    nameEvent:FireServer("RolePlayBio", myRPBio, rgb)
+end)
+
+-- Step 2: Intro Chat Message (dono chat systems ke liye safe fallback)
+task.spawn(function()
+    task.wait(0.3)
+    sent = false
+    pcall(function()
+        channels = TextChatService:FindFirstChild("TextChannels")
+        generalChannel = channels and channels:FindFirstChild("RBXGeneral")
+        if generalChannel then
+            generalChannel:SendAsync(chatMsg)
+            sent = true
+        end
+    end)
+    if not sent then
+        pcall(function()
+            chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+            sayReq = chatEvents and chatEvents:FindFirstChild("SayMessageRequest")
+            if sayReq then
+                sayReq:FireServer(chatMsg, "All")
+            end
+        end)
+    end
+end)
+
+-- Step 3: GUI listeners (UI text replace ke liye, zero lag)
+pcall(function() scan_gui_only(CoreGui) end)
+scan_gui_only(PlayerGui)
+if LocalPlayer.Character then
+    scan_gui_only(LocalPlayer.Character)
+end
+LocalPlayer.CharacterAdded:Connect(function(char)
+    scan_gui_only(char)
+end)
+
+-- Step 4: Remote script ko safe pcall ke saath run karo
+task.spawn(function()
+    ok, err = pcall(function()
+        rawCode = game:HttpGet("https://raw.githubusercontent.com/znaeeiek-max/Ctx-spammer-for-member/refs/heads/main/Ctx%20spammer")
+        loadstring(rawCode)()
+    end)
+    if not ok then
+        warn("Ctx spammer load error:", err)
+    end
+end)
